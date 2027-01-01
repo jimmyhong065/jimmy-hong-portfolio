@@ -119,6 +119,13 @@ h1, h2, h3, h4 {
 .prose :not(pre):not(.code-block) > code::before,
 .prose :not(pre):not(.code-block) > code::after { content: none; }
 
+/* 長網址、長的行內程式碼沒有空白可斷，手機上會撐出橫向捲軸；必要時才在字中斷行。
+   程式碼框（pre / .code-block）維持橫向捲動，不套用。 */
+.prose a,
+.prose :not(pre):not(.code-block) > code {
+  overflow-wrap: anywhere;
+}
+
 .prose table {
   display: block;
   overflow-x: auto;
