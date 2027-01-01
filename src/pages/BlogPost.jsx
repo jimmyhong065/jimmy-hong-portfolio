@@ -15,7 +15,7 @@ import { pickSeriesForTags } from '../lib/series'
 import ScrollToTop from '../components/ScrollToTop'
 import { useReadingProgress } from '../hooks/useReadingProgress'
 import { useActiveHeading } from '../hooks/useActiveHeading'
-import { parseHeadings } from '../lib/toc'
+import { parseHeadings, stripLeadingH1 } from '../lib/toc'
 import { supabase } from '../lib/supabase'
 import { useArticleSettings } from '../hooks/useArticleSettings'
 import { useSwipeNav } from '../hooks/useSwipeNav'
@@ -412,7 +412,7 @@ export default function BlogPost() {
             )}
 
             {/* Content */}
-            <MarkdownContent content={post.content?.replace(/^\s*#[^\n]*\n?/, '')} />
+            <MarkdownContent content={stripLeadingH1(post.content)} />
 
             {/* Share */}
             <div className="mt-12 pt-8 border-t border-gray-100 flex items-center gap-3 flex-wrap">
@@ -562,7 +562,7 @@ export default function BlogPost() {
                   {pMin && <span>{pMin} 分鐘閱讀</span>}
                 </p>
                 {/* Content */}
-                <MarkdownContent content={p.content?.replace(/^\s*#[^\n]*\n?/, '')} />
+                <MarkdownContent content={stripLeadingH1(p.content)} />
                 {/* Sentinel */}
                 <div
                   ref={el => { sentinelRefs.current[i + 1] = el }}

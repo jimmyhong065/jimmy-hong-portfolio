@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase'
 import { useCourse, adjacentChapters } from '../hooks/useCourse'
 import { useReadingProgress } from '../hooks/useReadingProgress'
 import { useReadHistory } from '../hooks/useReadHistory'
+import { stripLeadingH1 } from '../lib/toc'
 
 export default function CourseChapter() {
   const { slug, chapterSlug } = useParams()
@@ -69,7 +70,7 @@ export default function CourseChapter() {
           ← {course?.title ?? '系列'}
         </Link>
         <h1 className="text-2xl font-bold mb-8">{post.title}</h1>
-        <MarkdownContent content={post.content?.replace(/^\s*#[^\n]*\n?/, '')} />
+        <MarkdownContent content={stripLeadingH1(post.content)} />
 
         <div className="mt-12 pt-8 border-t border-gray-100 grid grid-cols-2 gap-4">
           {prev ? (

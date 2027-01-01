@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { slugify, parseHeadings } from './toc'
+import { slugify, parseHeadings, stripLeadingH1 } from './toc'
 
 describe('slugify', () => {
   it('lowercases ascii', () => expect(slugify('Hello World')).toBe('hello-world'))
@@ -22,5 +22,33 @@ describe('parseHeadings', () => {
   })
   it('returns empty array for no headings', () => {
     expect(parseHeadings('just text')).toEqual([])
+  })
+})
+
+describe('stripLeadingH1', () => {
+  it('removes a leading h1', () => {
+    expect(stripLeadingH1('# Title\n\nBody')).toBe('\nBody')
+  })
+  it('removes a leading h1 after blank lines', () => {
+    expect(stripLeadingH1('\n\n# Title\nBody')).toBe('Body')
+  })
+  it('keeps a leading h2', () => {
+    const md = '## First section\n\nBody'
+    expect(stripLeadingH1(md)).toBe(md)
+  })
+  it('keeps a leading h3', () => {
+    const md = '### Sub\nBody'
+    expect(stripLeadingH1(md)).toBe(md)
+  })
+  it('only removes the first h1', () => {
+    expect(stripLeadingH1('# A\nText\n# B')).toBe('Text\n# B')
+  })
+  it('leaves content without a heading unchanged', () => {
+    expect(stripLeadingH1('Just text\n# Later')).toBe('Just text\n# Later')
+  })
+  it('handles empty and missing content', () => {
+    expect(stripLeadingH1('')).toBe('')
+    expect(stripLeadingH1(undefined)).toBeUndefined()
+    expect(stripLeadingH1(null)).toBeUndefined()
   })
 })

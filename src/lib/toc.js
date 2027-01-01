@@ -34,3 +34,9 @@ export function parseHeadings(markdown) {
     }
   })
 }
+
+// 頁面已用 post.title 顯示 H1，內文開頭若也有 H1 就拿掉，避免重複。
+// 只比對單一個 #：內文若以 ## / ### 開頭，那是章節標題，不能刪。
+export function stripLeadingH1(content) {
+  return content?.replace(/^\s*#(?!#)[^\n]*\n?/, '')
+}
