@@ -46,9 +46,70 @@ describe('stripLeadingH1', () => {
   it('leaves content without a heading unchanged', () => {
     expect(stripLeadingH1('Just text\n# Later')).toBe('Just text\n# Later')
   })
+  it('removes a leading HTML h1', () => {
+    expect(stripLeadingH1('<h1>Title</h1><p>Body</p>')).toBe('<p>Body</p>')
+  })
+  it('removes a leading HTML h1 with attributes and inline tags', () => {
+    expect(stripLeadingH1('\n<h1 class="x"><strong>T</strong></h1>\n<p>B</p>')).toBe('<p>B</p>')
+  })
+  it('keeps a leading HTML h2', () => {
+    const html = '<h2>S</h2><p>B</p>'
+    expect(stripLeadingH1(html)).toBe(html)
+  })
+  it('keeps an HTML h1 that is not at the start', () => {
+    const html = '<p>A</p><h1>T</h1>'
+    expect(stripLeadingH1(html)).toBe(html)
+  })
   it('handles empty and missing content', () => {
     expect(stripLeadingH1('')).toBe('')
     expect(stripLeadingH1(undefined)).toBeUndefined()
     expect(stripLeadingH1(null)).toBeUndefined()
+  })
+})
+
+describe('parseHeadings with HTML content', () => {
+  it('extracts h2 and h3 from HTML', () => {
+    const html = '<p>intro</p><h2>First</h2><p>x</p><h3>Sub Part</h3><h2>Second</h2>'
+    expect(parseHeadings(html)).toEqual([
+      { level: 2, text: 'First', id: 'first' },
+      { level: 3, text: 'Sub Part', id: 'sub-part' },
+      { level: 2, text: 'Second', id: 'second' },
+    ])
+  })
+  it('keeps an existing id attribute', () => {
+    expect(parseHeadings('<h2 id="custom">Title</h2>')).toEqual([
+      { level: 2, text: 'Title', id: 'custom' },
+    ])
+  })
+  it('strips inline tags and decodes entities in the text', () => {
+    const [h] = parseHeadings('<h2><strong>A</strong> &amp; B</h2>')
+    expect(h.text).toBe('A & B')
+  })
+  it('uses the same id as MarkdownContent addHeadingIds', () => {
+    const inner = '<strong>A</strong> &amp; B'
+    const [h] = parseHeadings(`<h2>${inner}</h2>`)
+    expect(h.id).toBe(slugify(inner.replace(/<[^>]+>/g, '').trim()))
+  })
+  it('ignores h1 and h4', () => {
+    expect(parseHeadings('<h1>T</h1><h4>D</h4><h2>S</h2>')).toHaveLength(1)
+  })
+  it('handles leading whitespace before HTML', () => {
+    expect(parseHeadings('  \n<h2>S</h2>')).toHaveLength(1)
+  })
+  it('returns empty array for missing content', () => {
+    expect(parseHeadings(undefined)).toEqual([])
+    expect(parseHeadings(null)).toEqual([])
+  })
+})
+
+describe('parseHeadings skips a hand-written TOC section', () => {
+  it('skips a markdown "目錄" heading', () => {
+    expect(parseHeadings('## 目錄\n\n1. a\n\n## 正文').map(h => h.text)).toEqual(['正文'])
+  })
+  it('skips an HTML "目錄" heading', () => {
+    expect(parseHeadings('<h2>目錄</h2><ol></ol><h2>正文</h2>').map(h => h.text)).toEqual(['正文'])
+  })
+  it('keeps headings that merely contain the word', () => {
+    expect(parseHeadings('## 目錄結構怎麼規劃')).toHaveLength(1)
   })
 })
