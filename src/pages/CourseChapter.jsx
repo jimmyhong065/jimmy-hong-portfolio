@@ -19,25 +19,26 @@ export default function CourseChapter() {
   const qs = preview ? '?preview=1' : ''
 
   const { course, chapters } = useCourse(slug, { preview })
-  const [post, setPost] = useState(null)
-  const [loading, setLoading] = useState(true)
+  // 以「章節 + 預覽模式」當 key：結果的 key 跟目前不同就是還在載入，不必在 effect 裡同步 setLoading。
+  const fetchKey = `${chapterSlug}|${preview}`
+  const [result, setResult] = useState({ key: null, post: null })
+  const loading = result.key !== fetchKey
+  const post = loading ? null : result.post
   const progress = useReadingProgress()
   const { markRead } = useReadHistory()
   const markedRef = useRef(false)
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
     markedRef.current = false
     let q = supabase.from('posts').select('*').eq('slug', chapterSlug)
     if (!preview) q = q.eq('published', true)
     q.single().then(({ data }) => {
       if (cancelled) return
-      setPost(data)
-      setLoading(false)
+      setResult({ key: fetchKey, post: data })
     })
     return () => { cancelled = true }
-  }, [chapterSlug, preview])
+  }, [chapterSlug, preview, fetchKey])
 
   useEffect(() => {
     if (progress >= 80 && !markedRef.current && chapterSlug) {
