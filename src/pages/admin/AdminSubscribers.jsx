@@ -132,6 +132,26 @@ export default function AdminSubscribers() {
     load()
   }, [])
 
+  const [deletingId, setDeletingId] = useState(null)
+
+  async function deleteSubscriber(sub) {
+    if (!window.confirm(`確定刪除訂閱者 ${sub.email}？\n刪除後無法復原，對方之後不會再收到通知。`)) return
+    setDeletingId(sub.id)
+    try {
+      const res = await adminFetch('/api/admin/subscribers', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: sub.id }),
+      })
+      if (!res.ok) throw new Error()
+      setSubscribers(list => list.filter(s => s.id !== sub.id))
+    } catch {
+      window.alert('刪除失敗，請稍後再試')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const confirmedCount = subscribers.filter(s => s.confirmed).length
   const selectedPost = posts.find(p => p.slug === selectedSlug)
 
@@ -175,20 +195,32 @@ export default function AdminSubscribers() {
               <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
                 <th className="pb-2 pr-4 font-medium">Email</th>
                 <th className="pb-2 pr-4 font-medium">狀態</th>
-                <th className="pb-2 font-medium">訂閱時間</th>
+                <th className="pb-2 pr-4 font-medium">訂閱時間</th>
+                <th className="pb-2 font-medium"><span className="sr-only">操作</span></th>
               </tr>
             </thead>
             <tbody>
               {subscribers.map(s => (
-                <tr key={s.email} className="border-b border-gray-100">
+                <tr key={s.id ?? s.email} className="border-b border-gray-100">
                   <td className="py-2 pr-4 text-gray-700">{s.email}</td>
                   <td className="py-2 pr-4">
                     {s.confirmed
                       ? <span className="text-green-600">✅ 已確認</span>
                       : <span className="text-gray-400">⏳ 待確認</span>}
                   </td>
-                  <td className="py-2 text-gray-400">
+                  <td className="py-2 pr-4 text-gray-400">
                     {new Date(s.created_at).toLocaleDateString('zh-TW')}
+                  </td>
+                  <td className="py-2 text-right">
+                    <button
+                      type="button"
+                      onClick={() => deleteSubscriber(s)}
+                      disabled={!s.id || deletingId === s.id}
+                      aria-label={`刪除 ${s.email}`}
+                      className="text-xs text-gray-400 hover:text-red-600 disabled:opacity-50"
+                    >
+                      {deletingId === s.id ? '刪除中…' : '刪除'}
+                    </button>
                   </td>
                 </tr>
               ))}
