@@ -2,7 +2,8 @@ import { useState } from 'react'
 
 export default function EmailSubscribeForm() {
   const [email, setEmail] = useState('')
-  const [status, setStatus] = useState('idle') // idle | sending | sent | already | error
+  const [website, setWebsite] = useState('') // honeypot
+  const [status, setStatus] = useState('idle') // idle | sending | sent | unavailable | error
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -11,13 +12,15 @@ export default function EmailSubscribeForm() {
       const res = await fetch('/api/email-subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, website }),
       })
-      const data = await res.json()
+      if (res.status === 503) {
+        setStatus('unavailable')
+        return
+      }
       if (!res.ok) throw new Error()
-      const already = data.status === 'already_confirmed'
-      setStatus(already ? 'already' : 'sent')
-      if (!already && typeof window.gtag === 'function') {
+      setStatus('sent')
+      if (typeof window.gtag === 'function') {
         window.gtag('event', 'email_subscribe', { method: 'blog_form' })
       }
     } catch {
@@ -31,10 +34,12 @@ export default function EmailSubscribeForm() {
       <p className="text-sm text-gray-500 mb-4">有新文章時收到 Email 通知</p>
 
       {status === 'sent' && (
-        <p className="text-sm text-gray-600">訂閱成功！有新文章時將會通知您。</p>
+        <p className="text-sm text-gray-600">
+          確認信已寄出，請到信箱點連結完成訂閱。沒收到的話，看一下垃圾郵件匣。
+        </p>
       )}
-      {status === 'already' && (
-        <p className="text-sm text-gray-600">此 Email 已訂閱。</p>
+      {status === 'unavailable' && (
+        <p className="text-sm text-gray-600">Email 訂閱暫時關閉，請稍後再試。</p>
       )}
       {status === 'error' && (
         <p className="text-sm text-red-500">訂閱失敗，請稍後再試。</p>
@@ -42,6 +47,16 @@ export default function EmailSubscribeForm() {
 
       {(status === 'idle' || status === 'error') && (
         <form onSubmit={handleSubmit} className="flex gap-2 max-w-sm">
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={e => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
           <input
             type="email"
             required

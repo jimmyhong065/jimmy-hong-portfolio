@@ -52,8 +52,8 @@ SITE_URL=
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY_JWK=
 VAPID_SUBJECT=
-BREVO_API_KEY=
-BREVO_FROM=
+RESEND_API_KEY=            # Resend sending-only key, CF Pages secret (never VITE_*)
+RESEND_FROM=               # optional, default: QA Lens <newsletter@qa-lens.com>
 R2_PUBLIC_URL=
 PHOTO_BUCKET=<R2 binding>
 ```

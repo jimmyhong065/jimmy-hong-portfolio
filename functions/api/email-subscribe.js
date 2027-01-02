@@ -1,6 +1,7 @@
 // functions/api/email-subscribe.js
+import { confirmEmail, emailEnabled, sendEmail } from './_email.js'
 const CORS = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://qa-lens.com',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
 }
@@ -16,14 +17,21 @@ export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS })
 }
 
-// Email 訂閱暫停：Brevo key 失效，待改 Resend 後改回 false
-const SUBSCRIBE_PAUSED = true
+const RESEND_COOLDOWN_MS = 10 * 60 * 1000 // 同一信箱 10 分鐘內不重寄確認信，避免被拿來灌別人信箱
 
 export async function onRequestPost({ request, env }) {
-  if (SUBSCRIBE_PAUSED) return json({ error: 'Subscription temporarily unavailable' }, 503)
+  if (!emailEnabled(env)) return json({ error: 'Subscription temporarily unavailable' }, 503)
 
-  const { email } = await request.json()
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  let email, website
+  try {
+    ;({ email, website } = await request.json())
+  } catch {
+    return json({ error: 'Invalid JSON body' }, 400)
+  }
+  // honeypot：真人看不到這欄，機器人會填；假裝成功，不寄信
+  if (website) return json({ status: 'pending' })
+  email = typeof email === 'string' ? email.trim().toLowerCase() : ''
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json({ error: 'Invalid email' }, 400)
   }
 
@@ -33,53 +41,38 @@ export async function onRequestPost({ request, env }) {
     'Content-Type': 'application/json',
   }
 
-  // Check if already confirmed
   const checkRes = await fetch(
-    `${env.SUPABASE_URL}/rest/v1/email_subscribers?email=eq.${encodeURIComponent(email)}&select=confirmed`,
+    `${env.SUPABASE_URL}/rest/v1/email_subscribers?email=eq.${encodeURIComponent(email)}&select=email,token,confirmed,updated_at`,
     { headers }
   )
-  const existing = await checkRes.json()
-  if (existing?.[0]?.confirmed) {
-    return json({ status: 'already_confirmed' })
+  if (!checkRes.ok) return json({ error: 'Subscription failed' }, 500)
+  const [existing] = await checkRes.json()
+  // 已訂閱也回 pending，不讓外人查出某信箱有沒有訂閱
+  if (existing?.confirmed) return json({ status: 'pending' })
+  if (existing && Date.now() - new Date(existing.updated_at).getTime() < RESEND_COOLDOWN_MS) {
+    return json({ status: 'pending' })
   }
 
-  // Upsert confirmed=true directly
-  const upsertRes = await fetch(`${env.SUPABASE_URL}/rest/v1/email_subscribers`, {
-    method: 'POST',
-    headers: { ...headers, 'Prefer': 'return=representation,resolution=merge-duplicates' },
-    body: JSON.stringify({ email, confirmed: true }),
-  })
-  const [subscriber] = await upsertRes.json()
-  const unsubUrl = `${env.SITE_URL}/api/email-unsubscribe?token=${subscriber.token}`
+  let subscriber = existing
+  if (existing) {
+    // 觸發 updated_at，重新計算冷卻時間
+    await fetch(`${env.SUPABASE_URL}/rest/v1/email_subscribers?email=eq.${encodeURIComponent(email)}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ confirmed: false }),
+    })
+  } else {
+    const insertRes = await fetch(`${env.SUPABASE_URL}/rest/v1/email_subscribers`, {
+      method: 'POST',
+      headers: { ...headers, 'Prefer': 'return=representation' },
+      body: JSON.stringify({ email, confirmed: false }),
+    })
+    if (!insertRes.ok) return json({ error: 'Subscription failed' }, 500)
+    ;[subscriber] = await insertRes.json()
+  }
 
-  await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': env.BREVO_API_KEY,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      sender: { name: 'Jimmy Hong', email: env.BREVO_FROM },
-      to: [{ email }],
-      subject: '訂閱成功 — Jimmy Hong 部落格',
-      htmlContent: `
-        <div style="font-family:-apple-system,sans-serif;max-width:480px;margin:0 auto;padding:40px 32px;color:#222;">
-          <p style="font-size:11px;color:#aaa;margin:0 0 24px;text-transform:uppercase;letter-spacing:.08em;">Jimmy Hong — QA Engineer</p>
-          <h1 style="font-size:18px;font-weight:700;margin:0 0 12px;">訂閱成功！</h1>
-          <p style="font-size:14px;color:#555;line-height:1.7;margin:0 0 28px;">
-            感謝訂閱 Jimmy Hong 部落格，有新文章發布時將會通知您。
-          </p>
-          <a href="${env.SITE_URL}/blog"
-            style="display:inline-block;background:#111;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-size:14px;">
-            瀏覽文章
-          </a>
-          <p style="font-size:11px;color:#bbb;margin:32px 0 0;">
-            <a href="${unsubUrl}" style="color:#bbb;">取消訂閱</a>
-          </p>
-        </div>
-      `,
-    }),
-  })
+  const ok = await sendEmail(env, confirmEmail(env, subscriber))
+  if (!ok) return json({ error: 'Failed to send confirmation email' }, 502)
 
-  return json({ status: 'subscribed' })
+  return json({ status: 'pending' })
 }
