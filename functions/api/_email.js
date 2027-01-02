@@ -3,6 +3,7 @@ import { stripMarkdown, chunkArray, escapeHtml } from './_utils.js'
 
 const RESEND_API = 'https://api.resend.com'
 const BATCH_SIZE = 100 // Resend batch 上限
+const SITE_URL = 'https://qa-lens.com'
 const DEFAULT_FROM = 'QA Lens <newsletter@qa-lens.com>'
 const fromAddress = env => (env.RESEND_FROM || '').trim() || DEFAULT_FROM
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -19,7 +20,7 @@ function resendHeaders(env) {
 }
 
 function unsubscribeUrl(env, token) {
-  return `${env.SITE_URL}/api/email-unsubscribe?token=${token}`
+  return `${SITE_URL}/api/email-unsubscribe?token=${token}`
 }
 
 // RFC 8058 一鍵退訂：Gmail / Yahoo 對大量寄件要求
@@ -71,7 +72,7 @@ function button(href, text) {
 }
 
 export function confirmEmail(env, { email, token }) {
-  const confirmUrl = `${env.SITE_URL}/api/email-confirm?token=${token}`
+  const confirmUrl = `${SITE_URL}/api/email-confirm?token=${token}`
   return {
     to: [email],
     subject: '請確認訂閱 QA Lens',
@@ -90,7 +91,7 @@ export function confirmEmail(env, { email, token }) {
 }
 
 export function articleEmail(env, { email, token }, { title, excerpt, slug }) {
-  const articleUrl = `${env.SITE_URL}/blog/${encodeURIComponent(slug)}`
+  const articleUrl = `${SITE_URL}/blog/${encodeURIComponent(slug)}`
   const cleanExcerpt = stripMarkdown(excerpt)
   const unsubUrl = unsubscribeUrl(env, token)
   return {

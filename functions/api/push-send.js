@@ -96,7 +96,7 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({
         title,
         body: notificationBody,
-        url: `${env.SITE_URL}/blog/${slug}`,
+        url: `https://qa-lens.com/blog/${encodeURIComponent(slug)}`,
       }),
     })
     if (!insertRes.ok) {

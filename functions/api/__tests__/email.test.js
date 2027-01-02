@@ -6,7 +6,6 @@ import { onRequestGet as unsubGet, onRequestPost as unsubPost } from '../email-u
 const env = {
   SUPABASE_URL: 'https://project.supabase.co',
   SUPABASE_SERVICE_KEY: 'service-key',
-  SITE_URL: 'https://qa-lens.com',
   RESEND_API_KEY: 're_test',
 }
 const TOKEN = '123e4567-e89b-42d3-a456-426614174000'
@@ -67,7 +66,8 @@ describe('email-subscribe', () => {
     expect(JSON.parse(insert.init.body)).toEqual({ email: 'a@b.co', confirmed: false })
     const mail = calls.find(c => c.url === 'https://api.resend.com/emails')
     expect(mail.init.headers.Authorization).toBe('Bearer re_test')
-    expect(mail.init.body).toContain(`email-confirm?token=${TOKEN}`)
+    expect(mail.init.body).toContain(`https://qa-lens.com/api/email-confirm?token=${TOKEN}`)
+    expect(mail.init.body).not.toContain('undefined')
   })
 
   it('already confirmed: same response as new, no mail (no enumeration)', async () => {
