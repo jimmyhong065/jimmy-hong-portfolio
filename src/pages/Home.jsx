@@ -85,7 +85,7 @@ export default function Home() {
           <div>
             {/* Mobile: centered column; Desktop: side-by-side row */}
             <div className="flex flex-col items-center text-center md:flex-row md:items-start md:text-left md:gap-7">
-              <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden ring-2 ring-gray-100 ring-offset-2 mb-4 md:mb-0">
+              <div className="hidden md:block w-24 h-24 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden ring-2 ring-gray-100 ring-offset-2 mb-4 md:mb-0">
                 {settings.avatar_url && <img src={settings.avatar_url} alt={heroName} className="w-full h-full object-cover" />}
               </div>
               <div className="w-full">
@@ -168,19 +168,14 @@ export default function Home() {
         {/* ── Announcements — slate-50 ── */}
         {announcements.length > 0 && (
           <div className="bg-slate-50">
-            <div className="max-w-5xl mx-auto px-4 md:px-12 py-12">
-              <p className="text-[10px] tracking-widest text-gray-400 uppercase mb-4">最新消息</p>
-              <div className="flex flex-col divide-y divide-gray-200 border border-gray-200 rounded-2xl overflow-hidden">
-                {announcements.slice(0, 3).map(a => (
-                  <a key={a.id} href={a.link || '/blog'} className="flex items-start gap-4 px-6 py-5 bg-white hover:bg-gray-50 transition-colors cursor-pointer">
-                    <span className="mt-2 flex-shrink-0 w-1 h-1 rounded-full bg-gray-900" />
-                    <div>
-                      <div className="flex items-baseline gap-2 mb-0.5">
-                        <p className="text-sm font-semibold text-gray-900">{a.title}</p>
-                        <span className="text-xs text-gray-300 flex-shrink-0">{new Date(a.created_at).toISOString().slice(0, 10)}</span>
-                      </div>
-                      {a.content && <p className="text-xs text-gray-500 leading-relaxed">{a.content}</p>}
-                    </div>
+            <div className="max-w-5xl mx-auto px-4 md:px-12 py-8">
+              <p className="text-[10px] tracking-widest text-gray-400 uppercase mb-3">最新消息</p>
+              <div className="flex flex-col divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
+                {announcements.slice(0, 2).map(a => (
+                  <a key={a.id} href={a.link || '/blog'} title={a.content || undefined}
+                    className="flex items-center gap-3 px-5 py-3 bg-white hover:bg-gray-50 transition-colors">
+                    <p className="flex-1 min-w-0 truncate text-sm font-medium text-gray-900">{a.title}</p>
+                    <span className="text-xs text-gray-400 flex-shrink-0 tabular-nums">{new Date(a.created_at).toISOString().slice(0, 10)}</span>
                   </a>
                 ))}
               </div>
@@ -233,50 +228,9 @@ export default function Home() {
               <a href="/series" className="text-xs text-gray-500 hover:text-gray-900 border-b border-gray-300 pb-px">全部系列 →</a>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {series.slice(0, 3).map(s => <SeriesCard key={s.id} series={s} />)}
+              {series.slice(0, 3).map(s => <SeriesCard key={s.id} series={s} compact />)}
             </div>
           </section>
-        )}
-
-        {/* ── Dual identity — white ── */}
-        {!hiddenSections.includes('dual_identity') && (
-        <section data-fade className="max-w-5xl mx-auto px-4 md:px-12 py-16">
-          <p className="text-xs tracking-widest text-gray-400 uppercase mb-2">兩個身份，一個視角</p>
-          <h2 className="text-xl font-bold mb-2">用 QA 的嚴謹對待細節，<br className="hidden sm:block" />用攝影的眼光捕捉瞬間</h2>
-          <p className="text-sm text-gray-500 mb-10">工程師的理性與攝影師的感性，在同一個人身上找到平衡。</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <a href="/projects"
-              className="group border border-gray-200 rounded-2xl hover:border-teal-300 hover:shadow-md transition-all overflow-hidden flex">
-              <div className="flex-1 p-8">
-                <span className="inline-block text-[10px] tracking-widest text-teal-700 bg-teal-50 border border-teal-100 rounded-full px-2.5 py-0.5 uppercase mb-4">QA Engineering</span>
-                <h3 className="text-lg font-bold mb-3">測試流程 × 品質架構</h3>
-                <p className="text-sm text-gray-500 leading-relaxed mb-6">
-                  從測試策略規劃到自動化導入，讓品質成為開發文化，而不是最後一道關卡。
-                </p>
-                <span className="text-xs text-teal-700 border-b border-teal-300 pb-px group-hover:border-teal-600 transition-colors">查看 QA 作品集 →</span>
-              </div>
-              <div className="w-40 bg-gradient-to-br from-teal-50 to-emerald-100 flex items-end justify-center overflow-hidden flex-shrink-0 transition-colors">
-                <img src="/images/5.png" alt="" aria-hidden="true"
-                  className="w-36 object-contain -rotate-3 translate-y-2 drop-shadow-md" />
-              </div>
-            </a>
-            <a href="/photo"
-              className="group border border-gray-200 rounded-2xl hover:border-amber-300 hover:shadow-md transition-all overflow-hidden flex">
-              <div className="flex-1 p-8">
-                <span className="inline-block text-[10px] tracking-widest text-amber-700 bg-amber-50 border border-amber-100 rounded-full px-2.5 py-0.5 uppercase mb-4">Photography</span>
-                <h3 className="text-lg font-bold mb-3">人像攝影 × 品牌視覺</h3>
-                <p className="text-sm text-gray-500 leading-relaxed mb-6">
-                  給予人們自信魅力，拍出人生作品集。年代 MUCH 台《美的 in 台灣》報導攝影師。
-                </p>
-                <span className="text-xs text-amber-700 border-b border-amber-300 pb-px group-hover:border-amber-600 transition-colors">查看攝影作品集 →</span>
-              </div>
-              <div className="w-40 bg-gradient-to-br from-amber-50 to-orange-100 flex items-end justify-center overflow-hidden flex-shrink-0 transition-colors">
-                <img src="/images/10.png" alt="" aria-hidden="true"
-                  className="w-36 object-contain rotate-2 translate-y-2 drop-shadow-md" />
-              </div>
-            </a>
-          </div>
-        </section>
         )}
 
         {/* ── Featured projects — slate-50 ── */}
@@ -286,7 +240,7 @@ export default function Home() {
             <p className="text-xs tracking-widest text-gray-400 uppercase mb-2">精選作品</p>
             <h2 className="text-xl font-bold mb-8">QA 作品集</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {projects.slice(0, 3).map(p => <ProjectCard key={p.id} project={p} />)}
+              {projects.slice(0, 3).map(p => <ProjectCard key={p.id} project={p} compact />)}
             </div>
           </section>
         </div>
@@ -307,9 +261,12 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <div className="mt-10">
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a href="/services" className="text-xs text-gray-400 border-b border-gray-600 pb-px hover:text-white transition-colors">
                 查看所有服務 →
+              </a>
+              <a href="/photo" className="text-xs text-gray-400 border-b border-gray-600 pb-px hover:text-white transition-colors">
+                也接人像與品牌攝影：看攝影作品集 →
               </a>
             </div>
           </section>

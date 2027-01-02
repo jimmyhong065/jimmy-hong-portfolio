@@ -30,7 +30,6 @@ const PAGE_OPTIONS = [
 ]
 
 const SECTION_OPTIONS = [
-  { key: 'dual_identity',     label: '雙身份介紹' },
   { key: 'featured_projects', label: '精選作品' },
   { key: 'recent_posts',      label: '最新文章' },
   { key: 'series',            label: '系列' },

@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 
-export default function SeriesCard({ series }) {
+export default function SeriesCard({ series, compact = false }) {
   return (
     <Link
       to={`/course/${series.slug}`}
       className="group bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-teal-300 hover:shadow-sm transition-all flex flex-col"
     >
-      {series.cover_url && (
+      {!compact && series.cover_url && (
         <img src={series.cover_url} alt="" className="w-full aspect-[2/1] object-cover" loading="lazy" />
       )}
       <div className="p-5 flex flex-col flex-1">
