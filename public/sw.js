@@ -1,4 +1,6 @@
-const CACHE = 'qa-lens-v3'
+const CACHE = 'qa-lens-v4'
+// Only static files are cache-first. API responses (admin data, subscribers) must never be cached.
+const STATIC_RE = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|ttf|css)$/i
 const PRECACHE = ['/pwa-icon.png', '/favicon.svg', '/favicon-camera.svg']
 
 self.addEventListener('install', event => {
@@ -44,6 +46,9 @@ self.addEventListener('fetch', event => {
     )
     return
   }
+
+  const { pathname } = new URL(request.url)
+  if (pathname.startsWith('/api/') || !STATIC_RE.test(pathname)) return
 
   event.respondWith(
     caches.match(request).then(cached =>
