@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 export default function EmailSubscribeForm() {
   const [email, setEmail] = useState('')
@@ -73,6 +74,11 @@ export default function EmailSubscribeForm() {
             {status === 'sending' ? '送出中…' : '訂閱'}
           </button>
         </form>
+      )}
+      {(status === 'idle' || status === 'error') && (
+        <p className="text-xs text-gray-400 mt-2">
+          只用來寄新文章通知，隨時可取消。詳見<Link to="/privacy" className="underline hover:text-gray-600">隱私權政策</Link>。
+        </p>
       )}
     </div>
   )

@@ -15,6 +15,7 @@ const BlogPost = lazy(() => import('./pages/BlogPost'))
 const About = lazy(() => import('./pages/About'))
 const Services = lazy(() => import('./pages/Services'))
 const FAQ = lazy(() => import('./pages/FAQ'))
+const Privacy = lazy(() => import('./pages/Privacy'))
 const Saved = lazy(() => import('./pages/Saved'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Login = lazy(() => import('./pages/Login'))
@@ -118,6 +119,7 @@ function AppRoutes() {
         <Route path="/about" element={<HiddenRoute pageKey="about"><About /></HiddenRoute>} />
         <Route path="/services" element={<HiddenRoute pageKey="services"><Services /></HiddenRoute>} />
         <Route path="/faq" element={<HiddenRoute pageKey="faq"><FAQ /></HiddenRoute>} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/login" element={<Login />} />
         <Route path="/mfa/verify" element={<MfaVerify />} />

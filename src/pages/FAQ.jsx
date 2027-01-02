@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import Nav from '../components/Nav'
 import Footer from '../components/Footer'
@@ -31,7 +32,7 @@ export default function FAQ() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!form.privacy) { setError('請勾選同意隱私權條款'); return }
+    if (!form.privacy) { setError('請勾選同意個人資料使用說明'); return }
     setSubmitting(true)
     setError(null)
     const { error: err } = await supabase.from('faq_submissions').insert({
@@ -144,7 +145,7 @@ export default function FAQ() {
               <label className="flex items-start gap-3 cursor-pointer">
                 <input type="checkbox" name="privacy" checked={form.privacy} onChange={handleChange}
                   className="mt-0.5 flex-shrink-0" />
-                <span className="text-xs text-gray-500">我已閱讀並同意，所填寫的個人資料僅用於回覆本次諮詢，不會轉作其他用途。</span>
+                <span className="text-xs text-gray-500">我已閱讀並同意，所填寫的個人資料僅用於回覆本次諮詢，不會轉作其他用途，並於回覆後 1 年內刪除。詳見<Link to="/privacy" className="underline hover:text-gray-700">隱私權政策</Link>。</span>
               </label>
 
               {error && <p className="text-xs text-red-500">{error}</p>}

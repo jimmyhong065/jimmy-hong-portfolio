@@ -30,7 +30,10 @@ export default function Footer() {
           </div>
           <div className="text-right">
             <p className="text-xs text-gray-400">© {year} {brandName}</p>
-            <a href="/rss.xml" className="text-xs text-gray-300 hover:text-gray-500 mt-0.5 block">RSS 訂閱</a>
+            <div className="flex gap-3 justify-end mt-0.5">
+              <Link to="/privacy" className="text-xs text-gray-300 hover:text-gray-500">隱私權政策</Link>
+              <a href="/rss.xml" className="text-xs text-gray-300 hover:text-gray-500">RSS 訂閱</a>
+            </div>
           </div>
         </div>
         {/* Mobile: stacked */}
@@ -43,7 +46,10 @@ export default function Footer() {
           </div>
           <div className="flex items-center justify-between pt-2 border-t border-gray-100">
             <p className="text-xs text-gray-400">© {year} {brandName}</p>
-            <a href="/rss.xml" className="text-xs text-gray-300 hover:text-gray-500">RSS 訂閱</a>
+            <div className="flex gap-3">
+              <Link to="/privacy" className="text-xs text-gray-300 hover:text-gray-500">隱私權政策</Link>
+              <a href="/rss.xml" className="text-xs text-gray-300 hover:text-gray-500">RSS 訂閱</a>
+            </div>
           </div>
         </div>
       </div>
